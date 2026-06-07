@@ -1,0 +1,92 @@
+﻿@page "/counter"
+@rendermode InteractiveServer
+
+<div class="page-wrapper">
+    <div class="counter-card">
+
+        <h3 class="card-title">Click counter</h3>
+        <p class="card-sub">Increment, decrement, reset, or set manually.</p>
+
+        @* ONE-WAY BINDING: displays current count *@
+        <div class="count-display">
+            <p class="count-label">Current count</p>
+            <span class="count-value">@count</span>
+            <p class="count-status">@statusMessage</p>
+        </div>
+
+        @* EVENT HANDLING: @onclick fires C# methods *@
+        <div class="btn-row">
+            <button class="btn-dec" @onclick="Decrement">- Decrement</button>
+            <button class="btn-inc" @onclick="Increment">+ Increment</button>
+            <button class="btn-reset" @onclick="Reset">Reset</button>
+        </div>
+
+        <hr class="divider" />
+        <p class="section-label">Set count manually</p>
+
+        @* TWO-WAY BINDING: @bind links input to manualValue *@
+        <div class="manual-row">
+            <input type="number"
+                   class="manual-input"
+                   @bind="manualValue"
+                   @bind:event="oninput"
+                   placeholder="Enter number..." />
+
+            <button class="btn-set" @onclick="SetManually">Set count</button>
+        </div>
+        <p class="input-hint">Type any integer and click Set count.</p>
+
+        @* ONE-WAY: history list renders from List<string> *@
+        <div class="history-section">
+            <p class="history-label">Action history</p>
+            @foreach (var entry in history)
+            {
+                <div class="history-item">@entry</div>
+            }
+        </div>
+
+    </div>
+</div>
+
+@code {
+    // ONE-WAY: displayed via @count
+    private int count = 0;
+
+    // TWO-WAY: bound to the manual input field
+    private int manualValue = 0;
+
+    // ONE-WAY: displayed via @statusMessage
+    private string statusMessage = "Ready";
+
+    // ONE-WAY: rendered via @foreach
+    private List<string> history = new();
+
+    private void Increment()
+    {
+        count++;
+        statusMessage = $"Incremented to {count}";
+        history.Insert(0, $"[+] Incremented → {count}");
+    }
+
+    private void Decrement()
+    {
+        count--;
+        statusMessage = $"Decremented to {count}";
+        history.Insert(0, $"[-] Decremented → {count}");
+    }
+
+    private void Reset()
+    {
+        count = 0;
+        manualValue = 0;  // two-way binding clears the input
+        statusMessage = "Reset to 0";
+        history.Insert(0, "[R] Reset → 0");
+    }
+
+    private void SetManually()
+    {
+        count = manualValue;
+        statusMessage = $"Manually set to {count}";
+        history.Insert(0, $"[S] Set manually → {count}");
+    }
+}
